@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZarionZac 日語筆記本</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0f0f0f;--bg2:#1a1a1a;--bg3:#242424;--bg4:#2e2e2e;
+  --border:#333;--border2:#444;
+  --text:#f0f0f0;--text2:#aaa;--text3:#666;
+  --blue:#3b82f6;--blue-bg:#1e3a5f;--blue-light:#93c5fd;
+  --green:#22c55e;--green-bg:#14532d;--green-light:#86efac;
+  --yellow:#eab308;--yellow-bg:#713f12;--yellow-light:#fde047;
+  --red:#ef4444;--red-bg:#7f1d1d;--red-light:#fca5a5;
+  --accent:#6366f1;--accent-bg:#1e1b4b;
+  --radius:8px;--radius-lg:14px;
+}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;font-size:15px;}
+a{color:var(--accent);}
+
+/* Layout */
+.layout{display:flex;min-height:100vh;}
+.sidebar{width:220px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;position:fixed;top:0;bottom:0;left:0;z-index:10;}
+.main{margin-left:220px;flex:1;min-height:100vh;display:flex;flex-direction:column;}
+@media(max-width:700px){
+  .sidebar{width:100%;height:auto;position:relative;flex-direction:row;flex-wrap:wrap;border-right:none;border-bottom:1px solid var(--border);}
+  .main{margin-left:0;}
+  .sidebar-logo{display:none;}
+  .sidebar-section-label{display:none;}
+  .sidebar-nav{display:flex;flex-direction:row;flex-wrap:wrap;padding:6px;}
+  .nav-item{padding:6px 10px;font-size:13px;}
+  .sidebar-bottom{display:none;}
+}
+
+/* Sidebar */
+.sidebar-logo{padding:20px 16px 12px;border-bottom:1px solid var(--border);}
+.sidebar-logo-text{font-size:15px;font-weight:600;color:var(--text);letter-spacing:-0.3px;}
+.sidebar-logo-sub{font-size:11px;color:var(--text3);margin-top:2px;}
+.sidebar-section-label{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;padding:12px 16px 4px;}
+.sidebar-nav{display:flex;flex-direction:column;padding:4px 8px;flex:1;overflow-y:auto;}
+.nav-item{padding:7px 10px;border-radius:var(--radius);cursor:pointer;font-size:14px;color:var(--text2);display:flex;align-items:center;gap:8px;transition:background 0.1s;user-select:none;border:none;background:none;width:100%;text-align:left;}
+.nav-item:hover{background:var(--bg3);color:var(--text);}
+.nav-item.active{background:var(--accent-bg);color:var(--blue-light);}
+.nav-item .nav-count{margin-left:auto;font-size:11px;background:var(--bg4);color:var(--text3);padding:1px 6px;border-radius:99px;}
+.nav-divider{height:1px;background:var(--border);margin:6px 8px;}
+.sidebar-bottom{padding:12px;border-top:1px solid var(--border);margin-top:auto;}
+.api-key-input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:6px 8px;color:var(--text);font-size:12px;outline:none;}
+.api-key-input:focus{border-color:var(--accent);}
+.api-key-label{font-size:11px;color:var(--text3);margin-bottom:4px;}
+
+/* Main */
+.topbar{padding:16px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;background:var(--bg);}
+.topbar-title{font-size:17px;font-weight:600;}
+.content{padding:24px;max-width:860px;}
+@media(max-width:700px){.content{padding:14px;}.topbar{padding:12px 14px;}}
+
+/* Buttons */
+.btn{padding:7px 14px;border-radius:var(--radius);border:1px solid var(--border2);background:var(--bg3);color:var(--text);font-size:13px;cursor:pointer;transition:background 0.1s;}
+.btn:hover{background:var(--bg4);}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+.btn-primary:hover{opacity:0.88;}
+.btn-sm{padding:4px 10px;font-size:12px;}
+.btn-danger{border-color:var(--red);color:var(--red);}
+.btn-danger:hover{background:var(--red-bg);}
+.btn-icon{padding:5px;border-radius:var(--radius);border:1px solid var(--border);background:none;color:var(--text2);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background 0.1s;}
+.btn-icon:hover{background:var(--bg3);color:var(--text);}
+.btn-icon svg{width:15px;height:15px;}
+
+/* Forms */
+.form-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;margin-bottom:20px;}
+.form-row{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
+.form-row:last-child{margin-bottom:0;}
+input,select,textarea{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:8px 10px;color:var(--text);font-size:14px;outline:none;font-family:inherit;}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);}
+input{height:36px;}
+.form-row input,.form-row select{flex:1;min-width:100px;}
+.form-row textarea{flex:1;min-width:180px;resize:vertical;min-height:80px;}
+.form-label{font-size:11px;color:var(--text3);margin-bottom:4px;font-weight:500;text-transform:uppercase;letter-spacing:0.05em;}
+.form-group{flex:1;min-width:100px;display:flex;flex-direction:column;}
+
+/* Stats */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin-bottom:20px;}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:12px 14px;}
+.stat-num{font-size:24px;font-weight:600;color:var(--text);}
+.stat-label{font-size:11px;color:var(--text3);margin-top:2px;}
+
+/* Mastery badge */
+.mastery{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:2px 8px;border-radius:99px;font-weight:500;}
+.mastery-0{background:var(--bg4);color:var(--text3);}
+.mastery-1{background:var(--blue-bg);color:var(--blue-light);}
+.mastery-2{background:var(--green-bg);color:var(--green-light);}
+.mastery-3{background:var(--yellow-bg);color:var(--yellow-light);}
+.mastery-4{background:var(--red-bg);color:var(--red-light);}
+
+/* Type badge */
+.type-badge{display:inline-flex;align-items:center;font-size:11px;padding:2px 8px;border-radius:99px;}
+.type-vocab{background:#1e3a5f;color:#93c5fd;}
+.type-grammar{background:#1e1b4b;color:#a5b4fc;}
+.type-pattern{background:#1a2e1a;color:#86efac;}
+
+/* Word cards */
+.word-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;margin-bottom:8px;transition:border-color 0.15s;}
+.word-card:hover{border-color:var(--border2);}
+.word-card-header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+.word-main{font-size:20px;font-weight:600;color:var(--text);}
+.word-reading{font-size:13px;color:var(--text2);margin-top:1px;}
+.word-meaning{font-size:14px;color:var(--text2);margin-top:8px;line-height:1.6;}
+.word-example{font-size:13px;color:var(--text3);margin-top:4px;font-style:italic;}
+.word-meta{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap;}
+.word-actions{display:flex;gap:4px;flex-shrink:0;}
+.word-folder{font-size:11px;color:var(--text3);background:var(--bg3);border:1px solid var(--border);border-radius:99px;padding:2px 8px;}
+
+/* Folder filter */
+.folder-filter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;}
+.folder-chip{padding:5px 12px;border-radius:99px;border:1px solid var(--border);background:none;color:var(--text2);font-size:12px;cursor:pointer;transition:all 0.1s;}
+.folder-chip:hover{border-color:var(--border2);color:var(--text);}
+.folder-chip.active{background:var(--accent-bg);border-color:var(--accent);color:var(--blue-light);}
+
+/* Diary */
+.diary-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;margin-bottom:12px;}
+.diary-date{font-size:12px;color:var(--text3);margin-bottom:10px;}
+.diary-body{font-size:15px;line-height:1.9;white-space:pre-wrap;color:var(--text);}
+.diary-correction{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
+.diary-correction-label{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;}
+.diary-correction-body{font-size:13px;color:var(--text2);line-height:1.8;white-space:pre-wrap;}
+
+/* Review */
+.review-wrap{max-width:480px;margin:0 auto;padding-top:8px;}
+.review-progress{display:flex;align-items:center;gap:10px;margin-bottom:20px;}
+.progress-bar-wrap{flex:1;height:4px;background:var(--bg3);border-radius:99px;overflow:hidden;}
+.progress-bar{height:100%;background:var(--accent);border-radius:99px;transition:width 0.3s;}
+.progress-text{font-size:12px;color:var(--text3);white-space:nowrap;}
+.review-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:32px 24px;text-align:center;cursor:pointer;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:border-color 0.15s;}
+.review-card:hover{border-color:var(--border2);}
+.review-word{font-size:36px;font-weight:600;}
+.review-reading{font-size:15px;color:var(--text2);}
+.review-flip-hint{font-size:13px;color:var(--text3);margin-top:8px;}
+.review-answer{border-top:1px solid var(--border);padding-top:16px;margin-top:8px;width:100%;}
+.review-meaning{font-size:20px;font-weight:500;margin-bottom:6px;}
+.review-example{font-size:13px;color:var(--text3);font-style:italic;}
+.mastery-picker{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;justify-content:center;}
+.mastery-btn{padding:8px 14px;border-radius:var(--radius);border:1px solid;font-size:13px;cursor:pointer;font-weight:500;transition:opacity 0.1s;}
+.mastery-btn:hover{opacity:0.8;}
+.mastery-btn-1{background:var(--blue-bg);border-color:var(--blue);color:var(--blue-light);}
+.mastery-btn-2{background:var(--green-bg);border-color:var(--green);color:var(--green-light);}
+.mastery-btn-3{background:var(--yellow-bg);border-color:var(--yellow);color:var(--yellow-light);}
+.mastery-btn-4{background:var(--red-bg);border-color:var(--red);color:var(--red-light);}
+.review-nav{display:flex;gap:8px;margin-top:16px;justify-content:center;}
+
+/* Snackbar */
+.snackbar{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--bg4);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:10px 16px;display:flex;align-items:center;gap:12px;font-size:13px;color:var(--text);z-index:999;transition:transform 0.25s cubic-bezier(0.34,1.56,0.64,1);white-space:nowrap;box-shadow:0 4px 24px rgba(0,0,0,0.5);}
+.snackbar.show{transform:translateX(-50%) translateY(0);}
+.snackbar-undo{color:var(--blue-light);cursor:pointer;font-weight:500;border:none;background:none;font-size:13px;padding:0;}
+.snackbar-undo:hover{text-decoration:underline;}
+
+/* Spinner */
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin 0.7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* Empty */
+.empty{text-align:center;padding:40px 20px;color:var(--text3);font-size:14px;}
+
+/* Modal */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:100;align-items:center;justify-content:center;padding:16px;}
+.modal-bg.open{display:flex;}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:20px;width:100%;max-width:440px;}
+.modal-title{font-size:16px;font-weight:600;margin-bottom:14px;}
+.modal input,.modal select,.modal textarea{width:100%;margin-bottom:8px;}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:8px;}
+
+/* AI tag */
+.ai-tag{font-size:11px;color:var(--text3);display:flex;align-items:center;gap:4px;}
+</style>
+</head>
+<body>
+<div class="layout">
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-text">ZarionZac</div>
+      <div class="sidebar-logo-sub">日語學習筆記本</div>
+    </div>
+    <div class="sidebar-section-label">主選單</div>
+    <div class="sidebar-nav" id="sidebar-nav">
+      <button class="nav-item active" data-page="vocab-word">
+        <span>📚</span> 單字庫
+        <span class="nav-count" id="count-vocab">0</span>
+      </button>
+      <button class="nav-item" data-page="vocab-grammar">
+        <span>📖</span> 文法庫
+        <span class="nav-count" id="count-grammar">0</span>
+      </button>
+      <button class="nav-item" data-page="diary">
+        <span>📝</span> 日記
+        <span class="nav-count" id="count-diary">0</span>
+      </button>
+      <button class="nav-item" data-page="review">
+        <span>🃏</span> 複習
+      </button>
+    </div>
+    <div class="sidebar-bottom">
+      <div class="api-key-label">Claude API Key（自動分類用）</div>
+      <input class="api-key-input" type="password" id="api-key" placeholder="sk-ant-..." />
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="topbar-title">單字庫</div>
+    </div>
+    <div class="content" id="main-content"></div>
+  </div>
+</div>
+
+<!-- Snackbar -->
+<div class="snackbar" id="snackbar">
+  <span id="snackbar-msg"></span>
+  <button class="snackbar-undo" id="snackbar-undo">撤銷</button>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal-bg" id="edit-modal">
+  <div class="modal">
+    <div class="modal-title">編輯項目</div>
+    <input id="e-word" placeholder="日文" />
+    <input id="e-reading" placeholder="讀音（可選）" />
+    <select id="e-type">
+      <option value="vocab">單字</option>
+      <option value="grammar">文法</option>
+      <option value="pattern">句型</option>
+    </select>
+    <input id="e-meaning" placeholder="中文意思" />
+    <input id="e-example" placeholder="例句（可選）" />
+    <input id="e-note" placeholder="備註（可選）" />
+    <div class="modal-footer">
+      <button class="btn btn-sm" id="e-cancel">取消</button>
+      <button class="btn btn-sm btn-primary" id="e-save">儲存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Storage ──────────────────────────────────────────────
+function loadData(key, def) {
+  try { return JSON.parse(localStorage.getItem(key)) || def; } catch { return def; }
+}
+function saveData(key, val) {
+  localStorage.setItem(key, JSON.stringify(val));
+}
+
+var vocab = loadData('zjn_vocab', []);
+var diary = loadData('zjn_diary', []);
+var currentPage = 'vocab-word';
+var currentFolderWord = 'all';
+var currentFolderGrammar = 'all';
+var reviewItems = [];
+var reviewIdx = 0;
+var reviewFlipped = false;
+var editIdx = -1;
+var snackbarTimer = null;
+var undoStack = null;
+var synth = window.speechSynthesis;
+var jpVoice = null;
+
+// ── Speech ───────────────────────────────────────────────
+function initVoices() {
+  var voices = synth.getVoices();
+  jpVoice = voices.find(function(v){ return v.lang === 'ja-JP'; }) || null;
+}
+if(synth.onvoiceschanged !== undefined) synth.onvoiceschanged = initVoices;
+initVoices();
+
+function speak(text) {
+  if(!synth) return;
+  synth.cancel();
+  var utt = new SpeechSynthesisUtterance(text);
+  utt.lang = 'ja-JP';
+  if(jpVoice) utt.voice = jpVoice;
+  utt.rate = 0.9;
+  synth.speak(utt);
+}
+
+// ── Helpers ───────────────────────────────────────────────
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>'); }
+function g(id) { return document.getElementById(id); }
+
+function masteryLabel(m) {
+  var labels = ['未標記','精熟','記得','不太記得','不熟'];
+  return labels[m||0];
+}
+function masteryClass(m) { return 'mastery mastery-'+(m||0); }
+
+function typeLabel(t) {
+  if(t==='grammar') return '<span class="type-badge type-grammar">文法</span>';
+  if(t==='pattern') return '<span class="type-badge type-pattern">句型</span>';
+  return '<span class="type-badge type-vocab">單字</span>';
+}
+
+function getApiKey() { return g('api-key').value.trim(); }
+
+// ── Folders ───────────────────────────────────────────────
+function getFolders(type) {
+  var isWord = (type === 'word');
+  var folders = {};
+  vocab.forEach(function(item) {
+    var isWordItem = (item.type === 'vocab');
+    if(isWord !== isWordItem && !(isWord === false && item.type === 'grammar') && !(isWord === false && item.type === 'pattern')) return;
+    if(isWord && item.type !== 'vocab') return;
+    if(!isWord && item.type === 'vocab') return;
+    if(item.folder) folders[item.folder] = (folders[item.folder]||0)+1;
+  });
+  return folders;
+}
+
+function getFilteredVocab(type, folder) {
+  return vocab.filter(function(item) {
+    var typeMatch = type === 'word' ? item.type === 'vocab' : (item.type === 'grammar' || item.type === 'pattern');
+    var folderMatch = folder === 'all' || item.folder === folder;
+    return typeMatch && folderMatch;
+  });
+}
+
+// ── AI Classify ───────────────────────────────────────────
+async function aiClassify(item, existingFolders) {
+  var key = getApiKey();
+  if(!key) return item.type === 'vocab' ? '一般單字' : '一般文法';
+  var folderList = existingFolders.join('、') || '（目前無資料夾）';
+  var isVocab = item.type === 'vocab';
+  var prompt = isVocab
+    ? '你是日語學習助手。現有資料夾：'+folderList+'。\n請判斷「'+item.word+'」（'+item.meaning+'）屬於哪個語意主題分類（如：家具、通勤、美食、情緒、自然...）。如果現有資料夾適合就用，否則建立新的。只回覆資料夾名稱，2-4個漢字，不要任何解釋。'
+    : '你是日語學習助手。現有資料夾：'+folderList+'。\n請判斷文法「'+item.word+'」（'+item.meaning+'）屬於哪個功能分類（如：推測、條件、授受、被動、時間、程度...）。如果現有資料夾適合就用，否則建立新的。只回覆資料夾名稱，2-4個漢字，不要任何解釋。';
+  try {
+    var res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-haiku-4-5-20251001',max_tokens:20,messages:[{role:'user',content:prompt}]})
+    });
+    var data = await res.json();
+    if(data.content && data.content[0]) return data.content[0].text.trim().replace(/[「」]/g,'');
+  } catch(e) {}
+  return isVocab ? '一般單字' : '一般文法';
+}
+
+// ── Snackbar ──────────────────────────────────────────────
+function showSnackbar(msg, undoFn) {
+  if(snackbarTimer) clearTimeout(snackbarTimer);
+  g('snackbar-msg').textContent = msg;
+  var sb = g('snackbar');
+  var undoBtn = g('snackbar-undo');
+  if(undoFn) {
+    undoBtn.style.display = '';
+    undoStack = undoFn;
+    undoBtn.onclick = function() {
+      undoFn();
+      sb.classList.remove('show');
+      undoStack = null;
+    };
+  } else {
+    undoBtn.style.display = 'none';
+    undoStack = null;
+  }
+  sb.classList.add('show');
+  snackbarTimer = setTimeout(function(){ sb.classList.remove('show'); }, 4000);
+}
+
+// ── Delete ────────────────────────────────────────────────
+function deleteVocab(idx) {
+  var removed = vocab.splice(idx, 1)[0];
+  saveData('zjn_vocab', vocab);
+  updateCounts();
+  renderPage();
+  showSnackbar('已刪除「'+removed.word+'」', function(){
+    vocab.splice(idx, 0, removed);
+    saveData('zjn_vocab', vocab);
+    updateCounts();
+    renderPage();
+  });
+}
+
+function deleteDiary(idx) {
+  var removed = diary.splice(idx, 1)[0];
+  saveData('zjn_diary', diary);
+  updateCounts();
+  renderPage();
+  showSnackbar('已刪除日記', function(){
+    diary.splice(idx, 0, removed);
+    saveData('zjn_diary', diary);
+    updateCounts();
+    renderPage();
+  });
+}
+
+// ── Counts ────────────────────────────────────────────────
+function updateCounts() {
+  g('count-vocab').textContent = vocab.filter(function(x){return x.type==='vocab';}).length;
+  g('count-grammar').textContent = vocab.filter(function(x){return x.type!=='vocab';}).length;
+  g('count-diary').textContent = diary.length;
+}
+
+// ── Render Pages ──────────────────────────────────────────
+function renderPage() {
+  if(currentPage === 'vocab-word') renderVocabPage('word');
+  else if(currentPage === 'vocab-grammar') renderVocabPage('grammar');
+  else if(currentPage === 'diary') renderDiaryPage();
+  else if(currentPage === 'review') renderReviewPage();
+}
+
+function renderVocabPage(type) {
+  var isWord = type === 'word';
+  g('topbar-title').textContent = isWord ? '單字庫' : '文法庫';
+  var folders = getFolders(type);
+  var folderNames = Object.keys(folders);
+  var currentFolder = isWord ? currentFolderWord : currentFolderGrammar;
+  var filtered = getFilteredVocab(type, currentFolder);
+
+  // Stats
+  var total = vocab.filter(function(x){ return isWord ? x.type==='vocab' : x.type!=='vocab'; }).length;
+  var mastery1 = vocab.filter(function(x){ return (isWord?x.type==='vocab':x.type!=='vocab') && x.mastery===1; }).length;
+  var mastery4 = vocab.filter(function(x){ return (isWord?x.type==='vocab':x.type!=='vocab') && x.mastery===4; }).length;
+
+  var html = '';
+  // Stats row
+  html += '<div class="stats-grid">';
+  html += '<div class="stat-card"><div class="stat-num">'+total+'</div><div class="stat-label">總計</div></div>';
+  html += '<div class="stat-card"><div class="stat-num">'+mastery1+'</div><div class="stat-label" style="color:var(--blue-light)">精熟</div></div>';
+  html += '<div class="stat-card"><div class="stat-num">'+mastery4+'</div><div class="stat-label" style="color:var(--red-light)">不熟</div></div>';
+  html += '<div class="stat-card"><div class="stat-num">'+folderNames.length+'</div><div class="stat-label">資料夾</div></div>';
+  html += '</div>';
+
+  // Add form
+  html += '<div class="form-card">';
+  html += '<div class="form-row">';
+  html += '<input id="f-word" placeholder="日文（例：机）" style="flex:1.2" />';
+  html += '<input id="f-reading" placeholder="讀音（可選）" />';
+  if(!isWord) {
+    html += '<select id="f-type"><option value="grammar">文法</option><option value="pattern">句型</option></select>';
+  } else {
+    html += '<input type="hidden" id="f-type" value="vocab" />';
+  }
+  html += '</div>';
+  html += '<div class="form-row"><input id="f-meaning" placeholder="中文意思" /><input id="f-example" placeholder="例句（可選）" /></div>';
+  html += '<div class="form-row"><input id="f-note" placeholder="備註（可選）" style="flex:2" />';
+  html += '<button class="btn btn-primary" id="btn-add" style="white-space:nowrap">新增 <span id="add-spinner" style="display:none"><span class="spinner"></span></span></button></div>';
+  html += '</div>';
+
+  // Folder filter
+  html += '<div class="folder-filter">';
+  html += '<button class="folder-chip'+(currentFolder==='all'?' active':'')+'" data-folder="all">全部 ('+total+')</button>';
+  folderNames.forEach(function(fn){
+    html += '<button class="folder-chip'+(currentFolder===fn?' active':'')+'" data-folder="'+esc(fn)+'">'+esc(fn)+' ('+folders[fn]+')</button>';
+  });
+  html += '</div>';
+
+  // Word list
+  if(!filtered.length) {
+    html += '<div class="empty">還沒有項目，新增第一個吧</div>';
+  } else {
+    var sorted = filtered.slice().reverse();
+    sorted.forEach(function(item) {
+      var realIdx = vocab.indexOf(item);
+      html += '<div class="word-card">';
+      html += '<div class="word-card-header">';
+      html += '<div>';
+      html += '<div class="word-main">'+esc(item.word)+'</div>';
+      if(item.reading && item.reading !== item.word) html += '<div class="word-reading">'+esc(item.reading)+'</div>';
+      html += '</div>';
+      html += '<div class="word-actions">';
+      html += '<button class="btn-icon" data-speak="'+esc(item.word)+'" title="朗讀"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>';
+      html += '<button class="btn-icon btn-edit-item" data-idx="'+realIdx+'" title="編輯"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>';
+      html += '<button class="btn-icon btn-danger btn-del-item" data-idx="'+realIdx+'" title="刪除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>';
+      html += '</div></div>';
+      html += '<div class="word-meaning">'+esc(item.meaning)+'</div>';
+      if(item.example) html += '<div class="word-example">例：'+esc(item.example)+'</div>';
+      html += '<div class="word-meta">';
+      html += typeLabel(item.type);
+      if(item.folder) html += '<span class="word-folder">📁 '+esc(item.folder)+'</span>';
+      html += '<span class="'+masteryClass(item.mastery)+'">'+masteryLabel(item.mastery)+'</span>';
+      html += '</div>';
+      html += '</div>';
+    });
+  }
+
+  g('main-content').innerHTML = html;
+  bindVocabEvents(type);
+}
+
+function bindVocabEvents(type) {
+  // Folder chips
+  document.querySelectorAll('.folder-chip').forEach(function(chip){
+    chip.addEventListener('click', function(){
+      if(type==='word') currentFolderWord = this.getAttribute('data-folder');
+      else currentFolderGrammar = this.getAttribute('data-folder');
+      renderPage();
+    });
+  });
+
+  // Add
+  var addBtn = g('btn-add');
+  if(addBtn) addBtn.addEventListener('click', function(){ addItem(type); });
+
+  // Speak
+  document.querySelectorAll('[data-speak]').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      speak(this.getAttribute('data-speak'));
+    });
+  });
+
+  // Edit
+  document.querySelectorAll('.btn-edit-item').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      openEdit(parseInt(this.getAttribute('data-idx')));
+    });
+  });
+
+  // Delete
+  document.querySelectorAll('.btn-del-item').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      deleteVocab(parseInt(this.getAttribute('data-idx')));
+    });
+  });
+}
+
+async function addItem(type) {
+  var word = (g('f-word').value||'').trim();
+  var meaning = (g('f-meaning').value||'').trim();
+  if(!word||!meaning){ showSnackbar('請填寫日文和中文意思'); return; }
+  var addBtn = g('btn-add');
+  var spinner = g('add-spinner');
+  addBtn.disabled = true;
+  if(spinner) spinner.style.display='inline';
+
+  var itemType = type === 'word' ? 'vocab' : ((g('f-type').value)||'grammar');
+  var newItem = {
+    word:word, reading:(g('f-reading').value||'').trim(),
+    meaning:meaning, example:(g('f-example').value||'').trim(),
+    note:(g('f-note').value||'').trim(), type:itemType,
+    mastery:0, added:Date.now(), folder:''
+  };
+
+  // AI classify
+  var existingFolders = Object.keys(getFolders(type));
+  newItem.folder = await aiClassify(newItem, existingFolders);
+
+  vocab.push(newItem);
+  saveData('zjn_vocab', vocab);
+  updateCounts();
+
+  addBtn.disabled = false;
+  if(spinner) spinner.style.display='none';
+  ['f-word','f-reading','f-meaning','f-example','f-note'].forEach(function(id){ if(g(id)) g(id).value=''; });
+  showSnackbar('已新增「'+word+'」→ 📁 '+newItem.folder);
+  renderPage();
+}
+
+// ── Diary Page ────────────────────────────────────────────
+function renderDiaryPage() {
+  g('topbar-title').textContent = '日記';
+  var today = new Date();
+  var todayStr = today.toISOString().split('T')[0];
+  var days = ['日','月','火','水','木','金','土'];
+  var todayDay = days[today.getDay()];
+
+  var html = '<div class="form-card">';
+  html += '<div class="form-row"><input id="d-date" type="date" value="'+todayStr+'" style="flex:0 0 160px" />';
+  html += '<select id="d-day" style="flex:0 0 80px">';
+  ['月','火','水','木','金','土','日'].forEach(function(d){
+    html += '<option'+(d===todayDay?' selected':'')+'>'+d+'</option>';
+  });
+  html += '</select></div>';
+  html += '<div class="form-row"><textarea id="d-content" placeholder="在這裡輸入日記（日文）..." style="min-height:100px"></textarea></div>';
+  html += '<div class="form-row"><textarea id="d-corrections" placeholder="修正記錄（把 Claude 的修正貼在這裡）..." style="min-height:60px"></textarea></div>';
+  html += '<div style="text-align:right"><button class="btn btn-primary" id="btn-add-diary">儲存日記</button></div>';
+  html += '</div>';
+
+  if(!diary.length) {
+    html += '<div class="empty">還沒有日記，開始寫第一篇吧</div>';
+  } else {
+    var sorted = diary.slice().reverse();
+    sorted.forEach(function(entry, i) {
+      var realIdx = diary.indexOf(entry);
+      html += '<div class="diary-card">';
+      html += '<div style="display:flex;justify-content:space-between;align-items:center">';
+      html += '<div class="diary-date">'+esc(entry.date)+'（'+esc(entry.day)+'）</div>';
+      html += '<div style="display:flex;gap:6px">';
+      html += '<button class="btn-icon" data-speak-diary="'+realIdx+'" title="朗讀"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>';
+      html += '<button class="btn-icon btn-danger btn-del-diary" data-idx="'+realIdx+'" title="刪除"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>';
+      html += '</div></div>';
+      html += '<div class="diary-body">'+esc(entry.content)+'</div>';
+      if(entry.corrections) {
+        html += '<div class="diary-correction"><div class="diary-correction-label">修正記錄</div><div class="diary-correction-body">'+esc(entry.corrections)+'</div></div>';
+      }
+      html += '</div>';
+    });
+  }
+
+  g('main-content').innerHTML = html;
+
+  g('btn-add-diary').addEventListener('click', function(){
+    var content = (g('d-content').value||'').trim();
+    if(!content){ showSnackbar('請輸入日記內容'); return; }
+    diary.push({date:g('d-date').value, day:g('d-day').value, content:content, corrections:(g('d-corrections').value||'').trim(), added:Date.now()});
+    saveData('zjn_diary', diary);
+    updateCounts();
+    g('d-content').value=''; g('d-corrections').value='';
+    showSnackbar('日記已儲存');
+    renderPage();
+  });
+
+  document.querySelectorAll('[data-speak-diary]').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      var idx = parseInt(this.getAttribute('data-speak-diary'));
+      speak(diary[idx].content);
+    });
+  });
+
+  document.querySelectorAll('.btn-del-diary').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      deleteDiary(parseInt(this.getAttribute('data-idx')));
+    });
+  });
+}
+
+// ── Review Page ───────────────────────────────────────────
+function renderReviewPage() {
+  g('topbar-title').textContent = '複習';
+  if(!reviewItems.length || reviewIdx >= reviewItems.length) {
+    reviewItems = vocab.slice().sort(function(){ return Math.random()-0.5; });
+    reviewIdx = 0;
+  }
+  if(!reviewItems.length) {
+    g('main-content').innerHTML = '<div class="empty">還沒有任何單字可以複習</div>';
+    return;
+  }
+  var item = reviewItems[reviewIdx];
+  reviewFlipped = false;
+  var pct = Math.round((reviewIdx+1)/reviewItems.length*100);
+
+  var html = '<div class="review-wrap">';
+  html += '<div class="review-progress">';
+  html += '<div class="progress-bar-wrap"><div class="progress-bar" style="width:'+pct+'%"></div></div>';
+  html += '<div class="progress-text">'+(reviewIdx+1)+' / '+reviewItems.length+'</div>';
+  html += '</div>';
+
+  html += '<div class="review-card" id="rcard">';
+  html += '<div class="review-word">'+esc(item.word)+'</div>';
+  if(item.reading && item.reading !== item.word) html += '<div class="review-reading">'+esc(item.reading)+'</div>';
+  html += '<div style="margin-top:6px">'+typeLabel(item.type);
+  if(item.folder) html += ' <span class="word-folder">📁 '+esc(item.folder)+'</span>';
+  html += '</div>';
+  html += '<div class="review-flip-hint" id="flip-hint">點擊翻面查看意思</div>';
+  html += '</div>';
+
+  html += '<div class="review-nav">';
+  html += '<button class="btn btn-sm" id="r-speak">🔊 朗讀</button>';
+  html += '<button class="btn btn-sm" id="r-prev">← 上一個</button>';
+  html += '<button class="btn btn-sm" id="r-next">下一個 →</button>';
+  html += '<button class="btn btn-sm" id="r-shuffle">重新洗牌</button>';
+  html += '</div>';
+  html += '</div>';
+
+  g('main-content').innerHTML = html;
+
+  g('rcard').addEventListener('click', flipReviewCard);
+  g('r-speak').addEventListener('click', function(){ speak(item.word + (item.example ? '。'+item.example : '')); });
+  g('r-prev').addEventListener('click', function(){ reviewIdx = (reviewIdx-1+reviewItems.length)%reviewItems.length; renderReviewPage(); });
+  g('r-next').addEventListener('click', function(){ reviewIdx = (reviewIdx+1)%reviewItems.length; renderReviewPage(); });
+  g('r-shuffle').addEventListener('click', function(){ reviewItems=[]; renderReviewPage(); });
+}
+
+function flipReviewCard() {
+  if(reviewFlipped) return;
+  reviewFlipped = true;
+  var item = reviewItems[reviewIdx];
+  var hint = g('flip-hint');
+  var html = '<div class="review-answer">';
+  html += '<div class="review-meaning">'+esc(item.meaning)+'</div>';
+  if(item.example) html += '<div class="review-example">例：'+esc(item.example)+'</div>';
+  html += '<div class="mastery-picker">';
+  html += '<button class="mastery-btn mastery-btn-1" data-mastery="1">精熟</button>';
+  html += '<button class="mastery-btn mastery-btn-2" data-mastery="2">記得</button>';
+  html += '<button class="mastery-btn mastery-btn-3" data-mastery="3">不太記得</button>';
+  html += '<button class="mastery-btn mastery-btn-4" data-mastery="4">不熟</button>';
+  html += '</div></div>';
+  hint.innerHTML = html;
+
+  hint.querySelectorAll('[data-mastery]').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      var m = parseInt(this.getAttribute('data-mastery'));
+      var realIdx = vocab.indexOf(item);
+      if(realIdx >= 0) { vocab[realIdx].mastery = m; saveData('zjn_vocab', vocab); }
+      reviewIdx = (reviewIdx+1) % reviewItems.length;
+      renderReviewPage();
+    });
+  });
+}
+
+// ── Edit Modal ────────────────────────────────────────────
+function openEdit(idx) {
+  editIdx = idx;
+  var item = vocab[idx];
+  g('e-word').value = item.word||'';
+  g('e-reading').value = item.reading||'';
+  g('e-type').value = item.type||'vocab';
+  g('e-meaning').value = item.meaning||'';
+  g('e-example').value = item.example||'';
+  g('e-note').value = item.note||'';
+  g('edit-modal').classList.add('open');
+}
+
+function closeEdit() { g('edit-modal').classList.remove('open'); editIdx=-1; }
+
+g('e-cancel').addEventListener('click', closeEdit);
+g('edit-modal').addEventListener('click', function(e){ if(e.target===this) closeEdit(); });
+g('e-save').addEventListener('click', function(){
+  if(editIdx<0) return;
+  var word=(g('e-word').value||'').trim(), meaning=(g('e-meaning').value||'').trim();
+  if(!word||!meaning){ showSnackbar('日文和意思不能空白'); return; }
+  var old = vocab[editIdx];
+  vocab[editIdx] = {word:word,reading:(g('e-reading').value||'').trim(),type:g('e-type').value,meaning:meaning,example:(g('e-example').value||'').trim(),note:(g('e-note').value||'').trim(),mastery:old.mastery||0,folder:old.folder||'',added:old.added};
+  saveData('zjn_vocab', vocab);
+  closeEdit();
+  renderPage();
+  showSnackbar('已更新「'+word+'」');
+});
+
+// ── Sidebar Nav ───────────────────────────────────────────
+document.querySelectorAll('[data-page]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('[data-page]').forEach(function(b){ b.classList.remove('active'); });
+    this.classList.add('active');
+    currentPage = this.getAttribute('data-page');
+    if(currentPage === 'review') { reviewItems=[]; reviewIdx=0; }
+    renderPage();
+  });
+});
+
+// ── API Key persist ───────────────────────────────────────
+var savedKey = localStorage.getItem('zjn_api_key')||'';
+g('api-key').value = savedKey;
+g('api-key').addEventListener('change', function(){ localStorage.setItem('zjn_api_key', this.value); });
+
+// ── Init ──────────────────────────────────────────────────
+updateCounts();
+renderPage();
+</script>
+</body>
+</html>
